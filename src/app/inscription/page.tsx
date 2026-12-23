@@ -30,6 +30,7 @@ export default function InscriptionPage() {
         email,
         password,
         options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
           data: {
             full_name: name,
             account_type: accountType,
