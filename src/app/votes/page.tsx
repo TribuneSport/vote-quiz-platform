@@ -1,5 +1,7 @@
+
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { Vote, Plus, CalendarDays, ArrowRight } from "lucide-react";
 
 type Props = {
   searchParams: Promise<{
@@ -33,141 +35,132 @@ export default async function VotesPage({ searchParams }: Props) {
   const params = await searchParams;
 
   return (
-    <main style={{
-      minHeight: "100vh",
-      background: "#10152b",
-      color: "white",
-      padding: "40px 20px",
-    }}>
-      <div style={{ maxWidth: "1000px", margin: "auto" }}>
-        <Link href="/" style={{ color: "#67e8f9" }}>
-          ← Accueil
-        </Link>
+    <main className="cp-page">
+      <div className="cp-page-container">
+        <Link href="/" className="cp-back-link">← Retour à l'accueil</Link>
 
-        <header style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: "15px",
-          marginTop: "35px",
-          marginBottom: "30px",
-        }}>
+        <header className="cp-page-heading">
           <div>
-            <h1 style={{ fontSize: "36px", marginBottom: "8px" }}>
-              Votes et sondages
-            </h1>
-            <p style={{ color: "#aab2cc" }}>
-              Découvre les sondages de la communauté.
-            </p>
+            <div className="cp-eyebrow"><Vote size={15} /> PARTICIPATION</div>
+            <h1>Votes & sondages</h1>
+            <p>Exprimez votre choix, participez et découvrez les résultats.</p>
           </div>
 
           {user && (
-            <Link href="/votes/nouveau" style={{
-              background: "#67e8f9",
-              color: "#10152b",
-              padding: "13px 20px",
-              borderRadius: "10px",
-              textDecoration: "none",
-              fontWeight: "bold",
-            }}>
-              + Créer un sondage
+            <Link href="/votes/nouveau" className="cp-button cp-button-primary">
+              <Plus size={18} />
+              Créer un vote
             </Link>
           )}
         </header>
 
         {params.created === "1" && (
-          <p style={{
-            background: "#123b36",
-            color: "#a7f3d0",
-            padding: "15px",
-            borderRadius: "10px",
-            marginBottom: "25px",
-          }}>
-            Ton sondage a bien été créé !
-          </p>
+          <div className="cp-alert success">
+            Votre vote ou sondage a bien été créé !
+          </div>
         )}
 
         {!user && (
-          <p style={{ color: "#aab2cc", marginBottom: "25px" }}>
-            <Link href="/connexion" style={{ color: "#67e8f9" }}>
-              Connecte-toi
-            </Link>{" "}
-            pour créer ton propre sondage.
-          </p>
+          <div className="cp-panel" style={{ marginBottom: 22 }}>
+            <p style={{ margin: 0, color: "#e1dbf2", lineHeight: 1.7 }}>
+              Vous pouvez participer aux votes disponibles.
+              Pour créer votre propre vote,{" "}
+              <Link href="/connexion" style={{ color: "#8fe5ff", fontWeight: 800 }}>
+                connectez-vous
+              </Link>.
+            </p>
+          </div>
         )}
 
         {error && (
-          <p role="alert" style={{ color: "#fca5a5" }}>
-            Impossible de charger les sondages pour le moment.
-          </p>
+          <div className="cp-alert error" role="alert">
+            Impossible de charger les votes pour le moment. Veuillez réessayer plus tard.
+          </div>
         )}
 
         {!error && (!polls || polls.length === 0) && (
-          <section style={{
-            background: "#151b35",
-            padding: "35px",
-            borderRadius: "18px",
-            textAlign: "center",
-          }}>
-            <div style={{ fontSize: "45px" }}>🗳️</div>
-            <h2>Aucun sondage pour le moment</h2>
-            <p style={{ color: "#aab2cc" }}>
-              Sois parmi les premiers à créer un sondage !
+          <section className="cp-panel cp-empty">
+            <div className="cp-empty-icon">🗳️</div>
+            <h2>Aucun vote disponible pour le moment</h2>
+            <p style={{ color: "#d0c9e8", lineHeight: 1.7 }}>
+              Les votes et sondages publiés apparaîtront ici.
             </p>
+            {user && (
+              <Link href="/votes/nouveau" className="cp-button cp-button-primary">
+                <Plus size={17} /> Créer le premier vote
+              </Link>
+            )}
           </section>
         )}
 
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: "20px",
-        }}>
-          {polls?.map((poll) => (
-            <article key={poll.id} style={{
-              background: "#151b35",
-              border: "1px solid rgba(255,255,255,0.1)",
-              borderRadius: "18px",
-              padding: "24px",
-            }}>
-              <h2>{poll.title}</h2>
+        <div className="cp-poll-grid">
+          {polls?.map((poll) => {
+            const options = [...(poll.poll_options ?? [])].sort(
+              (a, b) => a.position - b.position
+            );
 
-              {poll.description && (
-                <p style={{ color: "#aab2cc", lineHeight: 1.6 }}>
-                  {poll.description}
+            return (
+              <Link
+                href={`/votes/${poll.id}`}
+                key={poll.id}
+                className="cp-poll-card"
+              >
+                <div className="cp-eyebrow">
+                  <Vote size={14} /> VOTE OUVERT
+                </div>
+
+                <h2 style={{ marginTop: 17 }}>{poll.title}</h2>
+
+                {poll.description && (
+                  <p>{poll.description}</p>
+                )}
+
+                <p className="cp-poll-meta">
+                  {options.length} choix proposés
                 </p>
-              )}
 
-              <p style={{ color: "#67e8f9", fontSize: "13px" }}>
-                {poll.poll_options.length} réponses proposées
-              </p>
-
-              <ul style={{
-                color: "#cbd5e1",
-                paddingLeft: "20px",
-                lineHeight: 1.8,
-              }}>
-                {[...poll.poll_options]
-                  .sort((a, b) => a.position - b.position)
-                  .map((option) => (
+                <ul style={{
+                  color: "#e1dbf2",
+                  paddingLeft: 20,
+                  lineHeight: 1.8,
+                }}>
+                  {options.slice(0, 4).map((option) => (
                     <li key={option.id}>{option.label}</li>
                   ))}
-              </ul>
+                  {options.length > 4 && (
+                    <li>Et {options.length - 4} autres choix…</li>
+                  )}
+                </ul>
 
-              <p style={{
-                color: "#77809e",
-                fontSize: "12px",
-                marginTop: "15px",
-              }}>
-                Créé le{" "}
-                {new Date(poll.created_at).toLocaleDateString("fr-FR")}
-              </p>
-            </article>
-          ))}
+                <p style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 7,
+                  color: "#c5bddc",
+                  fontSize: 12,
+                }}>
+                  <CalendarDays size={14} />
+                  Créé le {new Date(poll.created_at).toLocaleDateString("fr-FR")}
+                </p>
+
+                <div style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  marginTop: 18,
+                  color: "#9ce8ff",
+                  fontWeight: 800,
+                  fontSize: 14,
+                }}>
+                  Participer <ArrowRight size={16} />
+                </div>
+              </Link>
+            );
+          })}
         </div>
 
-        <p style={{ marginTop: "40px" }}>
-          <Link href="/mon-espace" style={{ color: "#67e8f9" }}>
+        <p style={{ marginTop: 35 }}>
+          <Link href="/mon-espace" className="cp-back-link">
             Retour à mon espace personnel
           </Link>
         </p>
