@@ -1,7 +1,9 @@
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { submitVote } from "../actions";
+import { Vote, CheckCircle2, BarChart3 } from "lucide-react";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -57,130 +59,131 @@ export default async function PollPage({
   const isActive = poll.status === "active";
 
   return (
-    <main className="min-h-screen bg-[#10152b] px-5 py-12 text-white">
-      <div className="mx-auto max-w-2xl">
-        <Link
-          href="/votes"
-          className="mb-8 inline-block text-sm text-blue-300 hover:text-white"
-        >
-          ← Retour aux sondages
+    <main className="cp-page">
+      <div className="cp-page-container narrow">
+        <Link href="/votes" className="cp-back-link">
+          ← Retour aux votes & sondages
         </Link>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.05] p-6 shadow-xl sm:p-9">
-          <div className="mb-5 text-sm font-semibold uppercase tracking-widest text-blue-300">
-            CODE & PLAY · Sondage
+        <section className="cp-panel">
+          <div className="cp-eyebrow">
+            <Vote size={15} /> CODE & PLAY · VOTE
           </div>
 
-          <h1 className="mb-4 text-3xl font-bold">
+          <h1 style={{
+            margin: "20px 0 12px",
+            fontFamily: "Outfit, sans-serif",
+            fontSize: "clamp(28px, 5vw, 40px)",
+            lineHeight: 1.15,
+          }}>
             {poll.title}
           </h1>
 
           {poll.description && (
-            <p className="mb-7 whitespace-pre-wrap text-white/70">
+            <p style={{
+              marginBottom: 25,
+              color: "#ded8ef",
+              lineHeight: 1.7,
+              whiteSpace: "pre-wrap",
+            }}>
               {poll.description}
             </p>
           )}
 
           {query.voted === "1" && (
-            <div className="mb-6 rounded-xl border border-green-400/30 bg-green-400/10 p-4 text-green-200">
+            <div className="cp-alert success">
+              <CheckCircle2 size={18} style={{ verticalAlign: "middle", marginRight: 8 }} />
               Votre vote a bien été enregistré !
             </div>
           )}
 
           {query.error === "already-voted" && (
-            <div className="mb-6 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-amber-200">
-              Vous avez déjà participé à ce sondage.
+            <div className="cp-alert warning">
+              Vous avez déjà participé à ce vote.
             </div>
           )}
 
           {query.error === "invalid-option" && (
-            <div className="mb-6 rounded-xl border border-red-400/30 bg-red-400/10 p-4 text-red-200">
-              Cette réponse n'est pas valide.
+            <div className="cp-alert error">
+              Ce choix n'est pas valide.
             </div>
           )}
 
           {query.error === "vote-failed" && (
-            <div className="mb-6 rounded-xl border border-red-400/30 bg-red-400/10 p-4 text-red-200">
+            <div className="cp-alert error">
               Une erreur est survenue. Veuillez réessayer.
             </div>
           )}
 
           {isActive && options && options.length > 0 ? (
             <form action={submitVote}>
-              <input
-                type="hidden"
-                name="poll_id"
-                value={poll.id}
-              />
+              <input type="hidden" name="poll_id" value={poll.id} />
 
-              <h2 className="mb-4 text-lg font-semibold">
+              <h2 style={{
+                margin: "25px 0 15px",
+                fontFamily: "Outfit, sans-serif",
+                fontSize: 21,
+              }}>
                 Choisissez votre réponse
               </h2>
 
-              <div className="space-y-3">
-                {options.map((option) => (
-                  <label
-                    key={option.id}
-                    className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-4 transition hover:border-blue-400 hover:bg-blue-500/10"
-                  >
-                    <input
-                      type="radio"
-                      name="option_id"
-                      value={option.id}
-                      required
-                      className="h-5 w-5 accent-blue-500"
-                    />
+              {options.map((option) => (
+                <label key={option.id} className="cp-option">
+                  <input
+                    type="radio"
+                    name="option_id"
+                    value={option.id}
+                    required
+                  />
+                  <span>{option.label}</span>
+                </label>
+              ))}
 
-                    <span>{option.label}</span>
-                  </label>
-                ))}
-              </div>
-
-              <button
-                type="submit"
-                className="mt-6 w-full rounded-xl bg-blue-600 px-6 py-4 font-bold transition hover:bg-blue-500"
-              >
+              <button type="submit" className="cp-submit">
                 Valider mon vote
               </button>
             </form>
           ) : (
-            <p className="rounded-xl bg-white/10 p-4 text-white/70">
-              Ce sondage n'accepte plus de votes.
-            </p>
+            <div className="cp-alert warning" style={{ marginTop: 25 }}>
+              Ce vote n'accepte plus de participations.
+            </div>
           )}
 
-          <div className="my-8 border-t border-white/10" />
+          <div className="cp-divider" />
 
-          <h2 className="mb-2 text-xl font-bold">
-            Résultats
+          <h2 style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            fontFamily: "Outfit, sans-serif",
+            fontSize: 23,
+          }}>
+            <BarChart3 size={22} /> Résultats
           </h2>
 
-          <p className="mb-5 text-sm text-white/50">
+          <p style={{ color: "#c5bddc", fontSize: 14 }}>
             {totalVotes} vote{totalVotes > 1 ? "s" : ""} enregistré
             {totalVotes > 1 ? "s" : ""}
           </p>
 
           {results.length > 0 ? (
-            <div className="space-y-5">
+            <div>
               {results.map((result) => {
                 const count = Number(result.votes_count);
-                const percentage =
-                  totalVotes > 0
-                    ? Math.round((count / totalVotes) * 100)
-                    : 0;
+                const percentage = totalVotes > 0
+                  ? Math.round((count / totalVotes) * 100)
+                  : 0;
 
                 return (
-                  <div key={result.option_id}>
-                    <div className="mb-2 flex justify-between gap-4 text-sm">
+                  <div key={result.option_id} className="cp-result-row">
+                    <div className="cp-result-label">
                       <span>{result.label}</span>
-                      <span className="font-semibold text-blue-300">
-                        {percentage}% · {count}
-                      </span>
+                      <strong>{percentage}% · {count}</strong>
                     </div>
 
-                    <div className="h-3 overflow-hidden rounded-full bg-white/10">
+                    <div className="cp-result-track">
                       <div
-                        className="h-full rounded-full bg-blue-500 transition-all"
+                        className="cp-result-fill"
                         style={{ width: `${percentage}%` }}
                       />
                     </div>
@@ -189,7 +192,7 @@ export default async function PollPage({
               })}
             </div>
           ) : (
-            <p className="text-sm text-white/50">
+            <p style={{ color: "#c5bddc", fontSize: 14 }}>
               Aucun résultat disponible pour le moment.
             </p>
           )}
