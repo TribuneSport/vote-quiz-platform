@@ -1,7 +1,9 @@
+
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createPoll } from "../actions";
+import { Vote, ListPlus } from "lucide-react";
 
 type Props = {
   searchParams: Promise<{
@@ -27,59 +29,36 @@ export default async function NouveauVotePage({ searchParams }: Props) {
     description: "La description ne doit pas dépasser 1 000 caractères.",
     options: "Ajoute au moins 2 réponses et au maximum 8.",
     longueur: "Chaque réponse doit contenir au maximum 150 caractères.",
-    creation: "Impossible de créer le sondage. Réessaie.",
-  };
-
-  const fieldStyle = {
-    width: "100%",
-    padding: "14px",
-    borderRadius: "10px",
-    border: "1px solid #414a6b",
-    background: "#0e142b",
-    color: "white",
-    marginTop: "8px",
+    creation: "Impossible de créer le vote. Réessaie.",
   };
 
   return (
-    <main style={{
-      minHeight: "100vh",
-      background: "#10152b",
-      color: "white",
-      padding: "40px 20px",
-    }}>
-      <div style={{ maxWidth: "700px", margin: "auto" }}>
-        <Link href="/votes" style={{ color: "#67e8f9" }}>
-          ← Retour aux sondages
+    <main className="cp-page">
+      <div className="cp-page-container narrow">
+        <Link href="/votes" className="cp-back-link">
+          ← Retour aux votes & sondages
         </Link>
 
-        <h1 style={{ fontSize: "34px", marginTop: "35px" }}>
-          Créer un sondage
-        </h1>
-
-        <p style={{ color: "#aab2cc", marginBottom: "30px" }}>
-          Pose ta question et propose plusieurs réponses à ton public.
-        </p>
+        <header className="cp-page-heading">
+          <div>
+            <div className="cp-eyebrow"><Vote size={15} /> CRÉATION</div>
+            <h1>Créer un vote</h1>
+            <p>Pose ta question et propose plusieurs choix aux participants.</p>
+          </div>
+        </header>
 
         {params.erreur && (
-          <p role="alert" style={{
-            background: "#451b2b",
-            color: "#fecaca",
-            padding: "14px",
-            borderRadius: "10px",
-            marginBottom: "20px",
-          }}>
+          <div className="cp-alert error" role="alert">
             {errors[params.erreur] ?? "Une erreur est survenue."}
-          </p>
+          </div>
         )}
 
-        <form action={createPoll} style={{
-          background: "#151b35",
-          border: "1px solid rgba(255,255,255,0.1)",
-          borderRadius: "18px",
-          padding: "25px",
-        }}>
-          <label htmlFor="title">Question du sondage</label>
+        <form action={createPoll} className="cp-panel cp-form">
+          <div className="cp-eyebrow" style={{ marginBottom: 8 }}>
+            <ListPlus size={15} /> TON NOUVEAU VOTE
+          </div>
 
+          <label htmlFor="title">Question ou sujet du vote</label>
           <input
             id="title"
             name="title"
@@ -88,61 +67,35 @@ export default async function NouveauVotePage({ searchParams }: Props) {
             minLength={3}
             maxLength={150}
             placeholder="Exemple : Quelle activité préférez-vous ?"
-            style={fieldStyle}
+            className="cp-input"
           />
 
-          <label htmlFor="description" style={{
-            display: "block",
-            marginTop: "22px",
-          }}>
-            Description (facultative)
-          </label>
-
+          <label htmlFor="description">Description (facultative)</label>
           <textarea
             id="description"
             name="description"
             rows={3}
             maxLength={1000}
-            placeholder="Ajoute quelques précisions..."
-            style={{ ...fieldStyle, resize: "vertical" }}
+            placeholder="Ajoute quelques précisions pour les participants..."
+            className="cp-textarea"
           />
 
-          <label htmlFor="options" style={{
-            display: "block",
-            marginTop: "22px",
-          }}>
-            Réponses possibles
-          </label>
-
+          <label htmlFor="options">Choix proposés</label>
           <textarea
             id="options"
             name="options"
             required
             rows={7}
-            placeholder={"Une réponse par ligne\nRéponse 1\nRéponse 2\nRéponse 3"}
-            style={{ ...fieldStyle, resize: "vertical" }}
+            placeholder={"Un choix par ligne\nChoix 1\nChoix 2\nChoix 3"}
+            className="cp-textarea"
           />
 
-          <p style={{
-            color: "#8791b0",
-            fontSize: "13px",
-            marginTop: "8px",
-          }}>
-            Entre 2 et 8 réponses. Une réponse par ligne.
+          <p className="cp-help">
+            Ajoute entre 2 et 8 choix. Chaque choix doit être écrit sur une ligne différente.
           </p>
 
-          <button type="submit" style={{
-            width: "100%",
-            marginTop: "25px",
-            background: "#67e8f9",
-            color: "#10152b",
-            border: "none",
-            borderRadius: "10px",
-            padding: "15px",
-            fontWeight: "bold",
-            cursor: "pointer",
-          }}>
-            Créer mon sondage
+          <button type="submit" className="cp-submit">
+            Créer mon vote
           </button>
         </form>
       </div>
