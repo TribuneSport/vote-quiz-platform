@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -15,72 +16,67 @@ import {
   ShieldCheck,
   PartyPopper,
   Crown,
+  Vote,
 } from "lucide-react";
 
 const activities = [
   {
-    title: "Sondages",
-    description: "Lancez un vote et découvrez les résultats en direct.",
-    icon: ChartNoAxesColumnIncreasing,
-    color: "#ff55b4",
-    glow: "#ff55b42c",
+    title: "Votes & sondages",
+    description: "Posez une question, recueillez les votes et consultez les résultats.",
+    icon: Vote,
+    color: "#ff83c5",
+    glow: "#ff83c52c",
     href: "/votes",
+    active: true,
   },
   {
     title: "Quiz",
     description: "Défiez vos amis et testez vos connaissances.",
     icon: Brain,
-    color: "#36dfff",
-    glow: "#36dfff2b",
-    href: "/activites",
+    color: "#55dcff",
+    glow: "#55dcff2b",
   },
   {
     title: "Jeux",
     description: "Des jeux pour rire, réfléchir et s'amuser ensemble.",
     icon: Gamepad2,
-    color: "#9b72ff",
+    color: "#b58aff",
     glow: "#9b72ff30",
-    href: "/activites",
   },
   {
     title: "Loup-Garou",
     description: "Incarnez un rôle et tentez de démasquer les autres.",
     icon: Users,
-    color: "#ffad55",
+    color: "#ffad75",
     glow: "#ffad552b",
-    href: "/activites",
   },
   {
     title: "Concours",
-    description: "Organisez des compétitions et faites voter le public.",
+    description: "Organisez des compétitions et faites voter votre public.",
     icon: Trophy,
-    color: "#ffd45a",
+    color: "#ffdc83",
     glow: "#ffd45a2b",
-    href: "/activites",
   },
   {
     title: "Blind tests",
     description: "Reconnaissez les musiques et défiez vos proches.",
     icon: Clapperboard,
-    color: "#5df0bb",
+    color: "#75eac0",
     glow: "#5df0bb2b",
-    href: "/activites",
   },
   {
     title: "Animations",
     description: "Dynamisez vos événements et vos soirées.",
     icon: PartyPopper,
-    color: "#ff75a8",
+    color: "#ff9ac8",
     glow: "#ff75a82b",
-    href: "/activites",
   },
   {
     title: "Défis",
     description: "Créez des challenges et faites participer tout le monde.",
     icon: Zap,
-    color: "#70a5ff",
+    color: "#91b8ff",
     glow: "#70a5ff2b",
-    href: "/activites",
   },
 ];
 
@@ -90,26 +86,20 @@ export default function HomePage() {
       <header className="cp-header">
         <div className="cp-container cp-nav">
           <Link href="/" className="cp-logo">
-            <span className="cp-logo-icon">
-              <Gamepad2 size={25} />
-            </span>
+            <span className="cp-logo-icon"><Gamepad2 size={25} /></span>
             <span>CODE <span>&</span> PLAY</span>
           </Link>
 
           <nav className="cp-nav-links">
             <Link href="/">Accueil</Link>
             <Link href="/activites">Activités</Link>
-            <Link href="/votes">Sondages</Link>
+            <Link href="/votes">Votes & sondages</Link>
             <Link href="/professionnels">Espace Pro</Link>
           </nav>
 
           <div className="cp-nav-actions">
-            <Link href="/connexion" className="cp-button cp-button-outline">
-              Connexion
-            </Link>
-            <Link href="/inscription" className="cp-button cp-button-primary">
-              S'inscrire
-            </Link>
+            <Link href="/connexion" className="cp-button cp-button-outline">Connexion</Link>
+            <Link href="/inscription" className="cp-button cp-button-primary">S'inscrire</Link>
           </div>
         </div>
       </header>
@@ -130,27 +120,26 @@ export default function HomePage() {
           </h1>
 
           <p className="cp-hero-subtitle">
-            Jouez, votez, défiez vos amis et animez vos événements.
-            Découvrez une plateforme où chaque moment devient une expérience
-            interactive.
+            Créez des votes, lancez des sondages, jouez et animez vos événements.
+            Une plateforme où chaque moment devient une expérience interactive.
           </p>
 
           <div className="cp-hero-buttons">
-            <Link href="/activites" className="cp-button cp-button-primary">
-              <Play size={17} fill="currentColor" />
-              Découvrir les jeux
+            <Link href="/votes" className="cp-button cp-button-primary">
+              <Vote size={18} />
+              Découvrir les votes
               <ArrowRight size={17} />
             </Link>
 
             <Link href="/votes/nouveau" className="cp-button cp-button-outline">
-              Créer un sondage
+              Créer un vote
             </Link>
           </div>
 
           <div className="cp-stats">
             <div className="cp-stat">
               <strong>∞</strong>
-              <span>Possibilités de jeu</span>
+              <span>Possibilités</span>
             </div>
             <div className="cp-stat">
               <strong>01</strong>
@@ -179,12 +168,8 @@ export default function HomePage() {
               <Sparkles size={14} />
               À VOUS DE JOUER
             </div>
-            <h2>
-              Choisissez votre <span className="cp-gradient-text">terrain.</span>
-            </h2>
-            <p>
-              Une collection d'activités pour jouer, partager et faire participer.
-            </p>
+            <h2>Choisissez votre <span className="cp-gradient-text">terrain.</span></h2>
+            <p>Des activités pour jouer, partager et faire participer.</p>
           </div>
 
           <div className="cp-activities">
@@ -200,16 +185,19 @@ export default function HomePage() {
                     "--glow": activity.glow,
                   } as React.CSSProperties}
                 >
-                  <div className="cp-activity-icon">
-                    <Icon size={28} />
-                  </div>
+                  <div className="cp-activity-icon"><Icon size={28} /></div>
                   <h3>{activity.title}</h3>
                   <p>{activity.description}</p>
-                  <Link
-                    href={activity.href}
-                    className="cp-activity-link"
-                    aria-label={`Découvrir ${activity.title}`}
-                  />
+
+                  {activity.active ? (
+                    <Link
+                      href={activity.href!}
+                      className="cp-activity-link"
+                      aria-label={`Découvrir ${activity.title}`}
+                    />
+                  ) : (
+                    <span className="cp-coming-soon">À venir</span>
+                  )}
                 </article>
               );
             })}
@@ -238,10 +226,7 @@ export default function HomePage() {
               <ArrowRight size={17} />
             </Link>
           </div>
-
-          <div className="cp-feature-visual" aria-hidden="true">
-            🏆
-          </div>
+          <div className="cp-feature-visual" aria-hidden="true">🏆</div>
         </div>
       </section>
 
@@ -253,29 +238,26 @@ export default function HomePage() {
               SIMPLE ET ACCESSIBLE
             </div>
             <h2>Tout le monde peut participer.</h2>
-            <p>
-              Pas besoin d'être un expert pour lancer une activité et réunir
-              vos participants.
-            </p>
+            <p>Pas besoin d'être un expert pour lancer une activité et réunir vos participants.</p>
           </div>
 
           <div className="cp-activities">
-            <article className="cp-activity" style={{ "--accent": "#36dfff", "--glow": "#36dfff25" } as React.CSSProperties}>
+            <article className="cp-activity" style={{ "--accent": "#55dcff", "--glow": "#55dcff25" } as React.CSSProperties}>
               <div className="cp-activity-icon"><Users size={28} /></div>
               <h3>Pour vos proches</h3>
               <p>Jouez en famille, entre amis ou pendant vos soirées.</p>
             </article>
-            <article className="cp-activity" style={{ "--accent": "#ff55b4", "--glow": "#ff55b425" } as React.CSSProperties}>
+            <article className="cp-activity" style={{ "--accent": "#ff83c5", "--glow": "#ff83c525" } as React.CSSProperties}>
               <div className="cp-activity-icon"><PartyPopper size={28} /></div>
               <h3>Pour vos événements</h3>
               <p>Faites participer votre public et créez des souvenirs.</p>
             </article>
-            <article className="cp-activity" style={{ "--accent": "#ffd45a", "--glow": "#ffd45a25" } as React.CSSProperties}>
+            <article className="cp-activity" style={{ "--accent": "#ffdc83", "--glow": "#ffdc8325" } as React.CSSProperties}>
               <div className="cp-activity-icon"><Trophy size={28} /></div>
               <h3>Pour les professionnels</h3>
               <p>Animez vos équipes, vos clients et vos communautés.</p>
             </article>
-            <article className="cp-activity" style={{ "--accent": "#9b72ff", "--glow": "#9b72ff25" } as React.CSSProperties}>
+            <article className="cp-activity" style={{ "--accent": "#b58aff", "--glow": "#b58aff25" } as React.CSSProperties}>
               <div className="cp-activity-icon"><Brain size={28} /></div>
               <h3>Pour apprendre</h3>
               <p>Transformez les connaissances en moments ludiques.</p>
@@ -296,6 +278,7 @@ export default function HomePage() {
 
           <div className="cp-footer-links">
             <Link href="/activites">Activités</Link>
+            <Link href="/votes">Votes & sondages</Link>
             <Link href="/professionnels">Professionnels</Link>
             <Link href="/confidentialite">Confidentialité</Link>
             <Link href="/mentions-legales">Mentions légales</Link>
