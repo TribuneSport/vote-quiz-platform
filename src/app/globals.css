@@ -642,3 +642,212 @@ button {
     transition-duration: .01ms !important;
   }
 }
+
+/* ==========================================
+   CODE & PLAY — GAMING PREMIUM LUMINEUX
+   Nouvelle ambiance visuelle
+========================================== */
+
+:root {
+  --background: #11152b;
+  --surface: #202849;
+  --surface-light: #2b3560;
+  --foreground: #ffffff;
+  --muted: #c3cbea;
+  --purple: #b36aff;
+  --cyan: #45e8ff;
+  --pink: #ff65bd;
+  --gold: #ffda70;
+}
+
+body {
+  background: #11152b;
+  color: #ffffff;
+}
+
+.cp-shell {
+  background:
+    radial-gradient(ellipse at 12% 12%, #853cff55, transparent 38%),
+    radial-gradient(ellipse at 85% 22%, #00bde944, transparent 35%),
+    radial-gradient(ellipse at 55% 75%, #a52dff22, transparent 42%),
+    linear-gradient(135deg, #171b3c 0%, #111a35 48%, #10283b 100%);
+}
+
+.cp-header {
+  background: #151a35eF;
+  border-bottom: 1px solid #a77aff45;
+  box-shadow: 0 8px 35px #05091c55;
+}
+
+.cp-nav-links {
+  color: #e0e5ff;
+}
+
+.cp-nav-links a:hover {
+  color: #58eaff;
+  text-shadow: 0 0 15px #35dfff80;
+}
+
+.cp-logo span {
+  color: #d3a2ff;
+}
+
+.cp-logo-icon {
+  background: linear-gradient(135deg, #c05cff, #665cff 55%, #31cfff);
+  box-shadow: 0 0 32px #a34dff90;
+}
+
+.cp-hero::before {
+  background: #9147ff45;
+  filter: blur(115px);
+}
+
+.cp-eyebrow {
+  color: #f0d9ff;
+  border-color: #bd82ff88;
+  background: linear-gradient(100deg, #913dff45, #d13dff20);
+  box-shadow: 0 0 25px #9147ff25;
+}
+
+.cp-hero-subtitle {
+  color: #e0e6ff;
+}
+
+.cp-gradient-text {
+  background: linear-gradient(100deg, #dc91ff, #8b9bff 48%, #48eaff);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+.cp-button-primary {
+  background: linear-gradient(110deg, #c13dff, #7656ff 52%, #20bfff);
+  box-shadow: 0 9px 35px #9747ff65;
+}
+
+.cp-button-primary:hover {
+  box-shadow: 0 12px 45px #a34dffb0;
+}
+
+.cp-button-outline {
+  background: #ffffff12;
+  border-color: #aeb9e966;
+}
+
+.cp-button-outline:hover {
+  background: #ffffff20;
+  border-color: #55e5ff;
+  box-shadow: 0 0 22px #35dfff30;
+}
+
+.cp-orbit {
+  border-color: #b77aff88;
+  box-shadow:
+    0 0 80px #9a4cff45,
+    inset 0 0 70px #784aff30;
+}
+
+.cp-controller {
+  filter:
+    drop-shadow(0 0 28px #b15cff)
+    drop-shadow(0 0 65px #713cff80);
+}
+
+.cp-floating {
+  background: linear-gradient(145deg, #303b69ed, #20294bed);
+  border-color: #a6baff66;
+  box-shadow: 0 12px 40px #05091c75, 0 0 22px #8b69ff25;
+}
+
+.cp-stat strong {
+  text-shadow: 0 0 18px #9b75ff55;
+}
+
+.cp-stat span {
+  color: #c5cce9;
+}
+
+.cp-section-heading p {
+  color: #d0d8f4;
+}
+
+.cp-activity {
+  background:
+    radial-gradient(circle at 100% 0%, var(--glow), transparent 55%),
+    linear-gradient(145deg, #303c68, #202b50 75%);
+  border: 1px solid #a5baff55;
+  box-shadow: 0 12px 35px #060b2450;
+}
+
+.cp-activity:hover {
+  border-color: var(--accent);
+  box-shadow:
+    0 18px 45px #05091c75,
+    0 0 28px var(--glow);
+}
+
+.cp-activity-icon {
+  background: linear-gradient(135deg, #ffffff25, var(--glow));
+  border: 1px solid #ffffff25;
+  box-shadow: 0 0 25px var(--glow);
+}
+
+.cp-activity p {
+  color: #d1d9f4;
+}
+
+.cp-feature {
+  background:
+    radial-gradient(circle at 90% 10%, #a34cff55, transparent 42%),
+    radial-gradient(circle at 5% 90%, #16cfff30, transparent 42%),
+    linear-gradient(135deg, #30345f, #1d2c50);
+  border-color: #b77aff75;
+  box-shadow: 0 18px 55px #05091c55;
+}
+
+.cp-feature p {
+  color: #d7def7;
+}
+
+.cp-feature-visual {
+  background:
+    radial-gradient(circle, #a45bff65, #36dfff20 48%, transparent 70%);
+  filter: drop-shadow(0 0 35px #9747ff90);
+}
+
+.cp-footer {
+  border-top-color: #a6baff35;
+  color: #bdc8e8;
+}
+
+/* Lumière et profondeur supplémentaires */
+
+.cp-hero-art {
+  filter: drop-shadow(0 0 35px #7f48ff20);
+}
+
+.cp-activity,
+.cp-feature,
+.cp-floating,
+.cp-button {
+  backdrop-filter: blur(12px);
+}
+
+.cp-activity,
+.cp-button,
+.cp-floating {
+  transition:
+    transform .3s ease,
+    box-shadow .3s ease,
+    border-color .3s ease,
+    background .3s ease;
+}
+
+/* Accessibilité : animations réduites si demandé */
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-activity,
+  .cp-button,
+  .cp-floating {
+    transition: none;
+  }
+}
