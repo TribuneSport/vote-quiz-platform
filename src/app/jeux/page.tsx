@@ -137,7 +137,7 @@ export default function JeuxPage() {
         [winner]: (current[winner] || 0) + 50,
       }));
       setWheelSpinning(false);
-      setLastGain(50);
+      awardPoints(50, true);
     }, 5400);
   }
 
