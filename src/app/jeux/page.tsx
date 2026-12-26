@@ -485,7 +485,7 @@ export default function JeuxPage() {
                 <div className="cp-rps-player">
                   <span>VOUS</span>
                   <div className={`cp-rps-hand ${rpsPlaying ? "anticipation" : ""}`}>
-                    {rpsPlaying ? "✊" : playerChoice ? rpsChoices.find((item) => item.name === playerChoice)?.emoji : "❔"}
+                    {playerChoice ? rpsChoices.find((item) => item.name === playerChoice)?.emoji : "❔"}
                   </div>
                   <strong>{rpsPlaying ? "En attente..." : playerChoice || "Votre choix"}</strong>
                 </div>
