@@ -27,6 +27,15 @@ export default function ConnexionPage() {
         password,
       });
 
+      <div className="text-right">
+  <Link
+    href="/mot-de-passe-oublie"
+    className="text-sm font-semibold text-cyan-300 hover:text-cyan-200"
+  >
+    Mot de passe oublié ?
+  </Link>
+</div>
+      
       if (error) {
         setError("Adresse e-mail ou mot de passe incorrect.");
         return;
