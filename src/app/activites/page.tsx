@@ -1,114 +1,123 @@
+
 import Link from "next/link";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Vote,
+  Brain,
+  Gamepad2,
+  Users,
+  Music,
+  Trophy,
+  PartyPopper,
+} from "lucide-react";
 
 const activities = [
   {
-    icon: "🗳️",
+    icon: Vote,
     title: "Votes et sondages",
-    description: "Crée des sondages et recueille les opinions.",
-    status: "À venir",
+    description: "Créez des votes, recueillez les opinions et découvrez les résultats.",
+    status: "Disponible",
+    href: "/votes",
+    active: true,
   },
   {
-    icon: "🧠",
+    icon: Gamepad2,
+    title: "Jeux",
+    description: "Roue de la fortune, dés, pile ou face et défis entre amis.",
+    status: "Disponible",
+    href: "/jeux",
+    active: true,
+  },
+  {
+    icon: Brain,
     title: "Quiz",
-    description: "Teste tes connaissances seul ou en groupe.",
-    status: "À venir",
+    description: "Testez vos connaissances et défiez vos proches.",
+    status: "En construction",
   },
   {
-    icon: "🐺",
+    icon: Users,
     title: "Loup-Garou",
-    description: "Participe à des parties avec rôles et pouvoirs automatisés.",
-    status: "À venir",
+    description: "Des parties avec rôles, pouvoirs, votes et éliminations.",
+    status: "En construction",
   },
   {
-    icon: "🎵",
+    icon: Music,
     title: "Blind tests",
-    description: "Défie tes amis autour de jeux musicaux.",
-    status: "À venir",
+    description: "Défiez vos amis autour de jeux musicaux.",
+    status: "En construction",
   },
   {
-    icon: "🏆",
+    icon: Trophy,
     title: "Concours",
-    description: "Organise des compétitions et des votes du public.",
-    status: "À venir",
+    description: "Organisez des compétitions et des votes du public.",
+    status: "Prochaine étape",
   },
   {
-    icon: "🎉",
+    icon: PartyPopper,
     title: "Animations",
-    description: "Prépare des activités pour tes événements.",
-    status: "À venir",
+    description: "Préparez des activités pour vos événements.",
+    status: "En construction",
   },
 ];
 
 export default function ActivitesPage() {
   return (
-    <main style={{
-      minHeight: "100vh",
-      background: "#10152b",
-      color: "white",
-      padding: "40px 20px",
-    }}>
-      <div style={{ maxWidth: "1100px", margin: "auto" }}>
-        <Link href="/" style={{ color: "#67e8f9" }}>
-          ← Accueil
+    <main className="cp-page">
+      <div className="cp-page-container">
+        <Link href="/" className="cp-back-link">
+          <ArrowLeft size={17} /> Accueil
         </Link>
 
-        <h1 style={{ fontSize: "38px", marginTop: "35px" }}>
-          Découvre les activités
-        </h1>
+        <header className="cp-page-heading">
+          <div>
+            <div className="cp-eyebrow">
+              <Gamepad2 size={15} /> CODE & PLAY
+            </div>
+            <h1>Découvrez les activités</h1>
+            <p>
+              Toutes vos activités ludiques réunies sur une seule plateforme.
+            </p>
+          </div>
+        </header>
 
-        <p style={{ color: "#aab2cc", marginBottom: "35px" }}>
-          Toutes tes activités ludiques réunies sur CODE & PLAY.
-        </p>
+        <div className="cp-activity-directory">
+          {activities.map((activity) => {
+            const Icon = activity.icon;
 
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-          gap: "20px",
-        }}>
-          {activities.map((activity) => (
-            <article
-              key={activity.title}
-              style={{
-                background: "#151b35",
-                border: "1px solid rgba(255,255,255,0.1)",
-                borderRadius: "18px",
-                padding: "25px",
-              }}
-            >
-              <div style={{ fontSize: "38px" }}>
-                {activity.icon}
-              </div>
+            const content = (
+              <>
+                <span className="cp-directory-icon">
+                  <Icon size={27} />
+                </span>
+                <div className="cp-directory-content">
+                  <h2>{activity.title}</h2>
+                  <p>{activity.description}</p>
+                  <span className={`cp-directory-status ${activity.active ? "available" : ""}`}>
+                    {activity.status}
+                  </span>
+                </div>
+                {activity.active && <ArrowRight size={20} />}
+              </>
+            );
 
-              <h2>{activity.title}</h2>
-
-              <p style={{
-                color: "#aab2cc",
-                lineHeight: 1.7,
-                minHeight: "55px",
-              }}>
-                {activity.description}
-              </p>
-
-              <span style={{
-                display: "inline-block",
-                color: "#67e8f9",
-                fontSize: "13px",
-                fontWeight: "bold",
-                marginTop: "10px",
-              }}>
-                {activity.status}
-              </span>
-            </article>
-          ))}
-        </div>
-
-        <div style={{ marginTop: "40px" }}>
-          <Link
-            href="/mon-espace"
-            style={{ color: "#67e8f9" }}
-          >
-            Retour à mon espace personnel
-          </Link>
+            return activity.active ? (
+              <Link
+                href={activity.href!}
+                key={activity.title}
+                className="cp-directory-card"
+              >
+                {content}
+              </Link>
+            ) : (
+              <article
+                key={activity.title}
+                className="cp-directory-card upcoming"
+              >
+                {content}
+              </article>
+            );
+          })}
         </div>
       </div>
     </main>
