@@ -11,7 +11,6 @@ import {
   Trophy,
   PartyPopper,
   Video,
-  WandSparkles,
 } from "lucide-react";
 
 const activities = [
@@ -32,44 +31,49 @@ const activities = [
     active: true,
   },
   {
+    icon: Users,
+    title: "Loup-Garou",
+    description: "Une véritable partie avec rôles secrets, pouvoirs, nuits et votes.",
+    status: "Disponible",
+    href: "/loup-garou",
+    active: true,
+  },
+  {
     icon: Brain,
     title: "Quiz",
     description: "Créez vos questions, jouez et défiez vos proches.",
-    status: "Disponible",
+    status: "En préparation",
     href: "/quiz",
-    active: true,
+    active: false,
   },
   {
     icon: Video,
     title: "Quiz depuis une vidéo",
-    description: "Importez une transcription ou des sous-titres et préparez automatiquement vos questions.",
-    status: "Disponible",
+    description: "Préparez des questions à partir d'une vidéo et de sa transcription.",
+    status: "En préparation",
     href: "/quiz/atelier-video",
-    active: true,
-  },
-  {
-    icon: Users,
-    title: "Loup-Garou",
-    description: "Des parties avec rôles, pouvoirs, votes et éliminations.",
-    status: "En construction",
+    active: false,
   },
   {
     icon: Music,
     title: "Blind tests",
     description: "Défiez vos amis autour de jeux musicaux.",
-    status: "En construction",
+    status: "En préparation",
+    active: false,
   },
   {
     icon: Trophy,
     title: "Concours",
     description: "Organisez des compétitions et des votes du public.",
     status: "Prochaine étape",
+    active: false,
   },
   {
     icon: PartyPopper,
     title: "Animations",
     description: "Préparez des activités pour vos événements.",
     status: "En construction",
+    active: false,
   },
 ];
 
