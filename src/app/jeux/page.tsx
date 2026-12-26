@@ -2,13 +2,32 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft, Dices, CircleHelp, RotateCw, Trophy,
-  Users, Gamepad2, Sparkles, Star, Crown, Zap
+  Gamepad2, Sparkles, Star, Crown, Zap, History
 } from "lucide-react";
 
 type Game = "roulette" | "dice" | "coin" | "rps";
+
+type HistoryEntry = {
+  id: string;
+  game: string;
+  result: string;
+  points: number;
+  won: boolean;
+  date: string;
+};
+
+type ArcadeSave = {
+  xp: number;
+  wins: number;
+  streak: number;
+  scores: Record<string, number>;
+  history: HistoryEntry[];
+};
+
+const STORAGE_KEY = "code-and-play-arcade-v1";
 
 const games = [
   { id: "roulette" as Game, name: "Roue de la fortune", description: "Faites tourner la roue et gagnez !", icon: RotateCw },
@@ -33,14 +52,43 @@ function getParticipants(value: string) {
   return value.split(/[\n,;]+/).map((name) => name.trim()).filter(Boolean);
 }
 
+function readSavedGame(): ArcadeSave {
+  const empty: ArcadeSave = {
+    xp: 0,
+    wins: 0,
+    streak: 0,
+    scores: {},
+    history: [],
+  };
+
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return empty;
+
+    const parsed = JSON.parse(raw) as Partial<ArcadeSave>;
+
+    return {
+      xp: typeof parsed.xp === "number" ? parsed.xp : 0,
+      wins: typeof parsed.wins === "number" ? parsed.wins : 0,
+      streak: typeof parsed.streak === "number" ? parsed.streak : 0,
+      scores: parsed.scores && typeof parsed.scores === "object" ? parsed.scores : {},
+      history: Array.isArray(parsed.history) ? parsed.history.slice(0, 10) : [],
+    };
+  } catch {
+    return empty;
+  }
+}
+
 export default function JeuxPage() {
   const [game, setGame] = useState<Game>("roulette");
 
-  // Récompenses de la session
+  // Statistiques et sauvegarde
   const [xp, setXp] = useState(0);
   const [wins, setWins] = useState(0);
   const [streak, setStreak] = useState(0);
-  const [lastGain, setLastGain] = useState(0);
+  const [scores, setScores] = useState<Record<string, number>>({});
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [saveLoaded, setSaveLoaded] = useState(false);
 
   // Roue
   const [names, setNames] = useState("");
@@ -48,7 +96,6 @@ export default function JeuxPage() {
   const [wheelSpinning, setWheelSpinning] = useState(false);
   const [wheelWinner, setWheelWinner] = useState("");
   const [wheelError, setWheelError] = useState("");
-  const [scores, setScores] = useState<Record<string, number>>({});
 
   // Dés
   const [diceValue, setDiceValue] = useState(0);
@@ -66,6 +113,36 @@ export default function JeuxPage() {
   const [rpsMessage, setRpsMessage] = useState("");
   const [rpsPlaying, setRpsPlaying] = useState(false);
 
+  // Chargement de la sauvegarde au premier affichage
+  useEffect(() => {
+    const saved = readSavedGame();
+    setXp(saved.xp);
+    setWins(saved.wins);
+    setStreak(saved.streak);
+    setScores(saved.scores);
+    setHistory(saved.history);
+    setSaveLoaded(true);
+  }, []);
+
+  // Sauvegarde automatique après chaque modification
+  useEffect(() => {
+    if (!saveLoaded) return;
+
+    const data: ArcadeSave = {
+      xp,
+      wins,
+      streak,
+      scores,
+      history,
+    };
+
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      // Le jeu reste utilisable même si le navigateur bloque le stockage.
+    }
+  }, [xp, wins, streak, scores, history, saveLoaded]);
+
   const participants = getParticipants(names).slice(0, 12);
   const wheelEntries = participants.length
     ? participants
@@ -79,15 +156,31 @@ export default function JeuxPage() {
     )
     .join(", ")})`;
 
-  function awardPoints(amount: number, won = false) {
+  function awardPoints(
+    amount: number,
+    won: boolean,
+    gameName: string,
+    result: string
+  ) {
     setXp((current) => current + amount);
-    setLastGain(amount);
+
     if (won) {
       setWins((current) => current + 1);
       setStreak((current) => current + 1);
     } else {
       setStreak(0);
     }
+
+    const entry: HistoryEntry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      game: gameName,
+      result,
+      points: amount,
+      won,
+      date: new Date().toISOString(),
+    };
+
+    setHistory((current) => [entry, ...current].slice(0, 10));
   }
 
   function chooseGame(next: Game) {
@@ -101,7 +194,6 @@ export default function JeuxPage() {
     setComputerChoice("");
     setCountdown("");
     setRpsMessage("");
-    setLastGain(0);
   }
 
   function spinWheel() {
@@ -113,7 +205,7 @@ export default function JeuxPage() {
     }
 
     if (getParticipants(names).length > 12) {
-      setWheelError("La roue accepte jusqu'à 12 participants pour garder des cases lisibles.");
+      setWheelError("La roue accepte jusqu'à 12 participants.");
       return;
     }
 
@@ -131,18 +223,21 @@ export default function JeuxPage() {
 
     window.setTimeout(() => {
       const winner = wheelEntries[winnerIndex];
+
       setWheelWinner(winner);
       setScores((current) => ({
         ...current,
         [winner]: (current[winner] || 0) + 50,
       }));
+
       setWheelSpinning(false);
-      awardPoints(50, true);
+      awardPoints(50, true, "Roue de la fortune", `${winner} remporte la roue`);
     }, 5400);
   }
 
   function rollDice() {
     if (diceRolling) return;
+
     setDiceRolling(true);
     setDiceValue(0);
 
@@ -151,7 +246,7 @@ export default function JeuxPage() {
     window.setTimeout(() => {
       setDiceValue(result);
       setDiceRolling(false);
-      awardPoints(result);
+      awardPoints(result, false, "Lancer de dés", `Résultat : ${result}`);
     }, 1150);
   }
 
@@ -167,11 +262,13 @@ export default function JeuxPage() {
       setCoinResult(result);
       setCoinFlipping(false);
 
-      if (result === coinSide) {
-        awardPoints(10, true);
-      } else {
-        awardPoints(0, false);
-      }
+      const won = result === coinSide;
+      awardPoints(
+        won ? 10 : 0,
+        won,
+        "Pile ou face",
+        `Votre choix : ${coinSide} · Résultat : ${result}`
+      );
     }, 1800);
   }
 
@@ -193,27 +290,29 @@ export default function JeuxPage() {
 
       setComputerChoice(computer);
       setCountdown("");
-      
+
       if (selected === computer) {
         setRpsMessage("Égalité !");
-        awardPoints(3);
+        awardPoints(3, false, "Pierre, feuille, ciseaux", `Égalité : ${selected}`);
       } else if (
         (selected === "Pierre" && computer === "Ciseaux") ||
         (selected === "Feuille" && computer === "Pierre") ||
         (selected === "Ciseaux" && computer === "Feuille")
       ) {
         setRpsMessage("VICTOIRE !");
-        awardPoints(10, true);
+        awardPoints(10, true, "Pierre, feuille, ciseaux", `${selected} bat ${computer}`);
       } else {
         setRpsMessage("L'ordinateur remporte cette manche.");
-        awardPoints(0, false);
+        awardPoints(0, false, "Pierre, feuille, ciseaux", `${computer} bat ${selected}`);
       }
 
       setRpsPlaying(false);
     }, 2050);
   }
 
-  const sortedScores = Object.entries(scores).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const sortedScores = Object.entries(scores)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
 
   return (
     <main className="cp-page cp-arcade-page">
@@ -363,7 +462,7 @@ export default function JeuxPage() {
 
               {sortedScores.length > 0 && (
                 <div className="cp-scoreboard">
-                  <h3><Trophy size={19} /> Classement de la session</h3>
+                  <h3><Trophy size={19} /> Classement des participants</h3>
                   {sortedScores.map(([name, score], index) => (
                     <div className="cp-score-row" key={name}>
                       <span className="cp-score-rank">{index + 1}</span>
@@ -388,17 +487,18 @@ export default function JeuxPage() {
 
               <div className="cp-dice-arena">
                 <div
-  className={`cp-dice-cube ${diceRolling ? "rolling" : ""}`}
-  style={{
-    transform: ({
-      1: "rotateX(0deg) rotateY(0deg)",
-      2: "rotateX(0deg) rotateY(-90deg)",
-      3: "rotateX(-90deg) rotateY(0deg)",
-      4: "rotateX(90deg) rotateY(0deg)",
-      5: "rotateX(0deg) rotateY(90deg)",
-      6: "rotateX(0deg) rotateY(180deg)",
-    } as Record<number, string>)[diceValue] || "rotateX(0deg) rotateY(0deg)"
-    }}>
+                  className={`cp-dice-cube ${diceRolling ? "rolling" : ""}`}
+                  style={{
+                    transform: ({
+                      1: "rotateX(0deg) rotateY(0deg)",
+                      2: "rotateX(0deg) rotateY(-90deg)",
+                      3: "rotateX(-90deg) rotateY(0deg)",
+                      4: "rotateX(90deg) rotateY(0deg)",
+                      5: "rotateX(0deg) rotateY(90deg)",
+                      6: "rotateX(0deg) rotateY(180deg)",
+                    } as Record<number, string>)[diceValue] || "rotateX(0deg) rotateY(0deg)"
+                  }}
+                >
                   <div className="cp-dice-face front">1</div>
                   <div className="cp-dice-face back">6</div>
                   <div className="cp-dice-face right">2</div>
@@ -529,9 +629,44 @@ export default function JeuxPage() {
           )}
         </section>
 
+        {/* Historique des parties */}
+        <section className="cp-scoreboard" style={{ marginTop: 24 }}>
+          <h3><History size={19} /> Historique des parties</h3>
+
+          <div className="cp-score-row">
+            <strong>Parties jouées</strong>
+            <span>{history.length}{history.length === 10 ? " dernières affichées" : ""}</span>
+          </div>
+
+          {history.length === 0 ? (
+            <p className="cp-help">Tes résultats apparaîtront ici après ta première partie.</p>
+          ) : (
+            history.map((entry) => (
+              <div className="cp-score-row" key={entry.id}>
+                <span className="cp-score-rank">{entry.won ? "★" : "•"}</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <strong>{entry.game}</strong>
+                  <div style={{ color: "#d0c9e8", fontSize: 12, marginTop: 4 }}>
+                    {entry.result}
+                  </div>
+                  <div style={{ color: "#b9a9d8", fontSize: 11, marginTop: 3 }}>
+                    {new Date(entry.date).toLocaleString("fr-FR")}
+                  </div>
+                </div>
+                <span style={{ whiteSpace: "nowrap" }}>
+                  {entry.points > 0 ? `+${entry.points}` : "0"} XP
+                </span>
+              </div>
+            ))
+          )}
+        </section>
+
         <div className="cp-arcade-footer">
           <Trophy size={19} />
-          <span>Vos points et victoires sont comptabilisés pendant cette session de jeu.</span>
+          <span>
+            Tes points et ton historique sont sauvegardés sur ce navigateur.
+            Les récompenses sont virtuelles et ne représentent pas de gains financiers.
+          </span>
         </div>
       </div>
     </main>
