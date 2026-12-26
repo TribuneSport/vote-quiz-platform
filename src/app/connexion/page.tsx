@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -27,15 +28,6 @@ export default function ConnexionPage() {
         password,
       });
 
-      <div className="text-right">
-  <Link
-    href="/mot-de-passe-oublie"
-    className="text-sm font-semibold text-cyan-300 hover:text-cyan-200"
-  >
-    Mot de passe oublié ?
-  </Link>
-</div>
-      
       if (error) {
         setError("Adresse e-mail ou mot de passe incorrect.");
         return;
@@ -113,6 +105,15 @@ export default function ConnexionPage() {
               placeholder="Votre mot de passe"
               className="w-full rounded-xl border border-white/10 bg-[#0e142b] px-4 py-3 text-white outline-none focus:border-cyan-400"
             />
+
+            <div className="mt-3 text-right">
+              <Link
+                href="/mot-de-passe-oublie"
+                className="text-sm font-semibold text-cyan-300 hover:text-cyan-200"
+              >
+                Mot de passe oublié ?
+              </Link>
+            </div>
           </div>
 
           {error && (
