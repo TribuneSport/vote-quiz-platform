@@ -398,8 +398,7 @@ export default function JeuxPage() {
       5: "rotateX(0deg) rotateY(90deg)",
       6: "rotateX(0deg) rotateY(180deg)",
     } as Record<number, string>)[diceValue] || "rotateX(0deg) rotateY(0deg)"
-  }}
-
+    }}>
                   <div className="cp-dice-face front">1</div>
                   <div className="cp-dice-face back">6</div>
                   <div className="cp-dice-face right">2</div>
