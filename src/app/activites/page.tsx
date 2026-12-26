@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -9,6 +10,8 @@ import {
   Music,
   Trophy,
   PartyPopper,
+  Video,
+  WandSparkles,
 } from "lucide-react";
 
 const activities = [
@@ -34,6 +37,14 @@ const activities = [
     description: "Créez vos questions, jouez et défiez vos proches.",
     status: "Disponible",
     href: "/quiz",
+    active: true,
+  },
+  {
+    icon: Video,
+    title: "Quiz depuis une vidéo",
+    description: "Importez une transcription ou des sous-titres et préparez automatiquement vos questions.",
+    status: "Disponible",
+    href: "/quiz/atelier-video",
     active: true,
   },
   {
