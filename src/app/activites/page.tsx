@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -32,8 +31,10 @@ const activities = [
   {
     icon: Brain,
     title: "Quiz",
-    description: "Testez vos connaissances et défiez vos proches.",
-    status: "En construction",
+    description: "Créez vos questions, jouez et défiez vos proches.",
+    status: "Disponible",
+    href: "/quiz",
+    active: true,
   },
   {
     icon: Users,
